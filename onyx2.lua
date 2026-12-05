@@ -1336,10 +1336,17 @@ function Onyx:CreateWindow(opts)
         Label = "hide / show key", Default = cfg.ToggleKey,
         Changed = function(key) if key then cfg.ToggleKey = key end end,
     })
-    uiCard:AddSlider({ Label = "window width", Min = 560, Max = 1200, Default = W, Increment = 10, Suffix = " px",
-        Callback = function(v) resize(v, H) end })
-    uiCard:AddSlider({ Label = "window height", Min = 360, Max = 800, Default = H, Increment = 10, Suffix = " px",
-        Callback = function(v) resize(W, v) end })
+    local wIn, hIn
+    wIn = uiCard:AddInput({ Label = "window width (560-1200)", Numeric = true, Default = W, Callback = function(v)
+        local w = math.clamp(math.floor(v + 0.5), 560, 1200)
+        wIn:Set(w, true)
+        resize(w, H)
+    end })
+    hIn = uiCard:AddInput({ Label = "window height (360-800)", Numeric = true, Default = H, Callback = function(v)
+        local h = math.clamp(math.floor(v + 0.5), 360, 800)
+        hIn:Set(h, true)
+        resize(W, h)
+    end })
 
     -- theme configs
     local cfgCard = builtinSettings:AddCard({ Title = "theme configs", Column = "Left" })
