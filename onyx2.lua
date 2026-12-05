@@ -22,6 +22,7 @@
     Themes: "default" (onyx default) is built in. Every color is editable live in Settings and saved per Id under
     <Id>/theme_current.json (auto loaded). Named theme configs live in <Id>/themes/<name>.json.
     Onyx.Themes.custom always holds the live colors, Onyx.Themes.default the stock ones.
+    Window size can be changed live in Settings > interface (width / height sliders).
 ]]
 
 local Players          = game:GetService("Players")
@@ -58,9 +59,9 @@ local FALLBACK = {
 
 local DEFAULT = {
     bg = C(5, 6, 9);        side = C(3, 4, 7);       card = C(9, 11, 16);     line = C(30, 40, 64);   stroke = C(24, 32, 52);
-    ink = C(246, 248, 252); dim = C(128, 144, 176);  accent = C(58, 130, 255); input = C(13, 17, 27);
+    ink = C(246, 248, 252); dim = C(128, 144, 176);  accent = C(170, 243, 243); input = C(13, 17, 27);
     button = C(15, 22, 40); buttonText = C(246, 248, 252);
-    slider = C(58, 130, 255); sliderBg = C(13, 17, 27); check = C(58, 130, 255); logo = C(88, 150, 255),
+    slider = C(73, 159, 169); sliderBg = C(13, 17, 27); check = C(73, 159, 169); logo = C(152, 218, 226),
 }
 
 local function copyTheme(t)
@@ -160,8 +161,8 @@ Onyx.ColorToHex, Onyx.HexToColor = toHex, fromHex
 local fsOk = type(writefile) == "function" and type(readfile) == "function" and type(isfile) == "function"
     and type(isfolder) == "function" and type(makefolder) == "function"
 
--- layout constants
-local W, H, SIDE, TOP, RAD = 640, 500, 126, 22, 4
+-- layout constants (W / H / COL_W / WIDE_W are reassigned by the size sliders in Settings)
+local W, H, SIDE, TOP, RAD = 760, 500, 126, 22, 4
 local PAD, COL_GAP = 10, 10
 local COL_W = (W - SIDE - PAD * 2 - COL_GAP) // 2
 local WIDE_W = COL_W * 2 + COL_GAP
@@ -488,18 +489,18 @@ function Onyx:CreateWindow(opts)
     bind(logoB, "TextColor3", "accent")
 
     local statusLbl = make("TextLabel", {
-        Size = UDim2.fromOffset(SIDE - 24, 14); Position = UDim2.fromOffset(14, H - 46); BackgroundTransparency = 1;
+        Size = UDim2.fromOffset(SIDE - 24, 14); Position = UDim2.new(0, 14, 1, -46); BackgroundTransparency = 1;
         Text = "ready"; TextColor3 = Onyx.Colors.Ok; Font = FONT; TextSize = 11; TextXAlignment = Enum.TextXAlignment.Left;
     }, Side)
     local creditLbl = make("TextLabel", {
-        Size = UDim2.fromOffset(SIDE - 24, 14); Position = UDim2.fromOffset(14, H - 28); BackgroundTransparency = 1;
+        Size = UDim2.fromOffset(SIDE - 24, 14); Position = UDim2.new(0, 14, 1, -28); BackgroundTransparency = 1;
         Text = "by " .. HUB_CREDIT; Font = FONT; TextSize = 11; TextXAlignment = Enum.TextXAlignment.Left;
     }, Side)
     bind(creditLbl, "TextColor3", "dim")
 
     local NAV_TOP = 62
     local NavScroll = make("ScrollingFrame", {
-        Name = "Nav"; Size = UDim2.fromOffset(SIDE - 1, H - NAV_TOP - 54); Position = UDim2.fromOffset(0, NAV_TOP);
+        Name = "Nav"; Size = UDim2.new(0, SIDE - 1, 1, -(NAV_TOP + 54)); Position = UDim2.fromOffset(0, NAV_TOP);
         BackgroundTransparency = 1; BorderSizePixel = 0; ScrollBarThickness = 2; CanvasSize = UDim2.new();
         AutomaticCanvasSize = Enum.AutomaticSize.Y; ScrollingDirection = Enum.ScrollingDirection.Y;
         ElasticBehavior = Enum.ElasticBehavior.Never;
@@ -1320,12 +1321,25 @@ function Onyx:CreateWindow(opts)
     table.insert(builtins, builtinSettings)
     Window.SettingsTab = builtinSettings
 
+    -- live window resize
+    local function resize(w, h)
+        W, H = w, h
+        COL_W = (W - SIDE - PAD * 2 - COL_GAP) // 2
+        WIDE_W = COL_W * 2 + COL_GAP
+        MainFrame.Size = UDim2.fromOffset(W, H)
+        for _, t in ipairs(allTabs) do t:_relayout() end
+    end
+
     -- interface
     local uiCard = builtinSettings:AddCard({ Title = "interface", Column = "Left" })
     local hideKeyCtl = uiCard:AddKeybind({
         Label = "hide / show key", Default = cfg.ToggleKey,
         Changed = function(key) if key then cfg.ToggleKey = key end end,
     })
+    uiCard:AddSlider({ Label = "window width", Min = 560, Max = 1200, Default = W, Increment = 10, Suffix = " px",
+        Callback = function(v) resize(v, H) end })
+    uiCard:AddSlider({ Label = "window height", Min = 360, Max = 800, Default = H, Increment = 10, Suffix = " px",
+        Callback = function(v) resize(W, v) end })
 
     -- theme configs
     local cfgCard = builtinSettings:AddCard({ Title = "theme configs", Column = "Left" })
@@ -1494,7 +1508,7 @@ function Onyx:CreateWindow(opts)
     do
         local cw, ch = 260, 190
         local credCard = make("Frame", {
-            Size = UDim2.fromOffset(cw, ch); Position = UDim2.fromOffset((W - SIDE - cw) / 2, 70); BorderSizePixel = 0;
+            Size = UDim2.fromOffset(cw, ch); AnchorPoint = Vector2.new(0.5, 0); Position = UDim2.new(0.5, 0, 0, 70); BorderSizePixel = 0;
         }, builtinCredits.Page)
         bind(credCard, "BackgroundColor3", "card")
         corner(credCard, 3)
