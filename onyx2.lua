@@ -162,7 +162,7 @@ local fsOk = type(writefile) == "function" and type(readfile) == "function" and 
     and type(isfolder) == "function" and type(makefolder) == "function"
 
 -- layout constants (W / H / COL_W / WIDE_W are reassigned by the size sliders in Settings)
-local W, H, SIDE, TOP, RAD = 760, 500, 126, 22, 4
+local W, H, SIDE, TOP, RAD = 700, 500, 126, 22, 4
 local PAD, COL_GAP = 10, 10
 local COL_W = (W - SIDE - PAD * 2 - COL_GAP) // 2
 local WIDE_W = COL_W * 2 + COL_GAP
