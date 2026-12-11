@@ -36,7 +36,7 @@ local lp = Players.LocalPlayer
 local Onyx = { Version = "1.1.0" }
 
 local HUB_NAME   = "Onyx Hub"
-local HUB_CREDIT = "fallenhzro"
+local HUB_CREDIT = "Hobo"
 
 local C = Color3.fromRGB
 local WHITE = C(255, 255, 255)
